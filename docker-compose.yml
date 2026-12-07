@@ -1,0 +1,16 @@
+# Local PostgreSQL only. Run backend/frontend with npm (see README).
+services:
+  postgres:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_USER: kb
+      POSTGRES_PASSWORD: kb_dev_password
+      POSTGRES_DB: knowledge_assistant
+    ports: ["5432:5432"]
+    volumes: ["pgdata:/var/lib/postgresql/data"]
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U kb -d knowledge_assistant"]
+      interval: 5s
+      retries: 10
+volumes:
+  pgdata:

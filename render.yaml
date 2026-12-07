@@ -1,0 +1,46 @@
+# Optional Render Blueprint: New + > Blueprint, pick this repo. Creates the DB, API and static site.
+# After the first deploy, fill the three "sync: false" variables in the dashboard (see README "Deploy on Render").
+databases:
+  - name: kb-assistant-db
+    plan: free            # free Postgres expires after 30 days; use a paid plan for anything long-lived
+    databaseName: knowledge_assistant
+    user: kb
+
+services:
+  - type: web
+    name: kb-assistant-api
+    runtime: node
+    plan: free            # free web services sleep after 15 min idle
+    rootDir: backend
+    buildCommand: npm ci
+    startCommand: npm start
+    healthCheckPath: /api/health
+    envVars:
+      - key: NODE_VERSION
+        value: "22"
+      - key: DATABASE_URL
+        fromDatabase:
+          name: kb-assistant-db
+          property: connectionString
+      - key: JWT_SECRET
+        generateValue: true
+      - key: ANTHROPIC_API_KEY
+        sync: false
+      - key: APP_PUBLIC_URL   # the FRONTEND url, e.g. https://kb-assistant-web.onrender.com
+        sync: false
+      - key: CORS_ORIGIN      # same value as APP_PUBLIC_URL
+        sync: false
+
+  - type: web
+    name: kb-assistant-web
+    runtime: static
+    rootDir: frontend
+    buildCommand: npm ci && npm run build
+    staticPublishPath: dist
+    envVars:
+      - key: VITE_API_URL     # the BACKEND url, e.g. https://kb-assistant-api.onrender.com (no trailing slash)
+        sync: false
+    routes:
+      - type: rewrite         # SPA fallback so /dashboard and /assistant/:token work on refresh
+        source: /*
+        destination: /index.html

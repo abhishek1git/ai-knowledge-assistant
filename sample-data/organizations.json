@@ -1,0 +1,4 @@
+[
+  { "key": "northfield", "name": "Northfield University", "email": "admin@northfield.test", "password": "Demo#Passw0rd1", "pdfDir": "pdfs/northfield" },
+  { "key": "meridian",   "name": "Meridian Logistics",    "email": "admin@meridian.test",   "password": "Demo#Passw0rd1", "pdfDir": "pdfs/meridian" }
+]
